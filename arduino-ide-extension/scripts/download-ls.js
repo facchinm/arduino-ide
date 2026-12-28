@@ -109,6 +109,18 @@
       lsSuffix = 'Windows_64bit.zip';
       clangdSuffix = 'Windows_64bit';
       break;
+    case 'win32-arm64':
+      clangdExecutablePath = path.join(resourcesFolder, 'clangd.exe');
+      clangFormatExecutablePath = path.join(
+        resourcesFolder,
+        'clang-format.exe'
+      );
+      // There are no native Windows ARM64 builds of the released language server, clangd, and clang-format.
+      // On Windows ARM64, the x64 binaries run under emulation. If the language server is built from Git,
+      // the binary is native.
+      lsSuffix = 'Windows_64bit.zip';
+      clangdSuffix = 'Windows_64bit';
+      break;
     default:
       throw new Error(`Unsupported platform/arch: ${platformArch}.`);
   }

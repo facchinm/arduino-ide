@@ -1,0 +1,19 @@
+electron-rebuild is resolved to @electron/rebuild, which does not depend on lzma-native
+anymore (it does not build on Windows ARM64). Aliased to the electron-rebuild folder, its
+CLI guesses the workspace root as the module directory instead of electron-app, so the
+native modules would not be rebuilt for Electron. Pass the module directory explicitly.
+Remove this patch when updating to a Theia version that uses @electron/rebuild.
+
+diff --git a/node_modules/@theia/application-manager/lib/rebuild.js b/node_modules/@theia/application-manager/lib/rebuild.js
+index 2f92234..0bd52b6 100644
+--- a/node_modules/@theia/application-manager/lib/rebuild.js
++++ b/node_modules/@theia/application-manager/lib/rebuild.js
+@@ -178,7 +178,7 @@ async function revertBrowserModules(browserModuleCache, modules) {
+ async function runElectronRebuild(modules, forceAbi, token) {
+     const todo = modules.join(',');
+     return new Promise(async (resolve, reject) => {
+-        let command = `npx --no-install electron-rebuild -f -w=${todo} -o=${todo}`;
++        let command = `npx --no-install electron-rebuild -f -m . -w=${todo} -o=${todo}`;
+         if (forceAbi) {
+             command += ` --force-abi ${forceAbi}`;
+         }

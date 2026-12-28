@@ -52,6 +52,9 @@
           }
           return 'macOS_64bit.tar.gz';
         case 'win32':
+          if (arch === 'arm64') {
+            return 'Windows_ARM64.zip';
+          }
           return 'Windows_64bit.zip';
         case 'linux': {
           switch (arch) {

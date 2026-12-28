@@ -108,6 +108,9 @@ async function getArtifactName(version) {
       if (arch === 'x64') {
         return `${name}_${version}_Windows_64bit.\$\{ext}`;
       }
+      if (arch === 'arm64') {
+        return `${name}_${version}_Windows_arm64.\$\{ext}`;
+      }
       throw new Error(`Unsupported platform, arch: ${platform}, ${arch}`);
     }
     case 'darwin': {

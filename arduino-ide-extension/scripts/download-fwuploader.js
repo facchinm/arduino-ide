@@ -59,6 +59,8 @@
               return undefined;
           }
         case 'win32':
+          // There is no native Windows ARM64 build of the Firmware Uploader.
+          // On Windows ARM64, the x64 binary runs under emulation.
           return 'Windows_64bit.zip';
         case 'linux': {
           switch (arch) {
