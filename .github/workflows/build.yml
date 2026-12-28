@@ -78,6 +78,25 @@ env:
         - path: '*Windows_64bit.zip'
           name: Windows_X86-64_zip
     - config:
+        name: Windows ARM
+        runs-on: windows-11-arm
+        container: |
+          null
+        # There are no Windows ARM64 builds of Node.js 18.
+        node-version: '20.20'
+        job-transfer-artifact-suffix: Windows_arm64
+        mergeable-channel-file: 'false'
+        # The channel update info file of this build would overwrite the one of the x64 build, so it's not published
+        # and only runs for tester builds.
+        tester-build-only: 'true'
+      artifacts:
+        - path: '*Windows_arm64.exe'
+          name: Windows_arm64_interactive_installer
+        - path: '*Windows_arm64.msi'
+          name: Windows_arm64_MSI
+        - path: '*Windows_arm64.zip'
+          name: Windows_arm64_zip
+    - config:
         name: Linux
         runs-on: ubuntu-latest
         container: |
@@ -231,7 +250,7 @@ jobs:
               ) | \
               yq \
                 --output-format json \
-                'map(.artifacts[] + (.config | pick(["job-transfer-artifact-suffix"])))'
+                'map(.artifacts[] + (.config | pick(["job-transfer-artifact-suffix", "tester-build-only"])))'
             )"
 
             # The build matrix produces two macOS jobs (x86 and ARM) so the "channel update info files"
@@ -250,10 +269,30 @@ jobs:
               echo "${{ env.BASE_BUILD_DATA }}" | \
               yq \
                 --output-format json \
-                'map(.artifacts[] + (.config | pick(["job-transfer-artifact-suffix"])))'
+                'map(.artifacts[] + (.config | pick(["job-transfer-artifact-suffix", "tester-build-only"])))'
             )"
 
             merge_channel_files="false"
+          fi
+
+          # Builds that are not published only run for tester builds.
+          if [[
+            "${{ needs.build-type-determination.outputs.is-release }}" == "true" ||
+            "${{ needs.build-type-determination.outputs.is-nightly }}" == "true"
+          ]]; then
+            build_matrix="$(
+              echo "$build_matrix" | \
+              yq \
+                --output-format json \
+                '[.[] | select(.["tester-build-only"] != "true")]'
+            )"
+
+            artifact_matrix="$(
+              echo "$artifact_matrix" | \
+              yq \
+                --output-format json \
+                '[.[] | select(.["tester-build-only"] != "true")]'
+            )"
           fi
 
           # Signed Windows builds run in sign-windows.yml. Keep the event and ref rules in sync with its guard job.
@@ -320,7 +359,7 @@ jobs:
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version: ${{ matrix.config.node-version || env.NODE_VERSION }}
           registry-url: 'https://registry.npmjs.org'
           # Yarn is a prerequisite for the action's cache feature, so caching should be disabled when running in the
           # container where Yarn is not pre-installed.
